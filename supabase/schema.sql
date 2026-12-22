@@ -116,6 +116,8 @@ as $$
       where a.weekday = extract(dow from p_date)::smallint
         and p_time >= a.start_time
         and p_time + make_interval(mins => a.slot_minutes) <= a.end_time
+        -- only slot start times (e.g. 10:00, 11:00), so requests can't overlap a neighbour
+        and (extract(epoch from (p_time - a.start_time))::int % (a.slot_minutes * 60)) = 0
     )
     and not exists (
       select 1 from public.blocked_times b

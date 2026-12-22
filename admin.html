@@ -129,6 +129,18 @@ dialog .btns{display:grid;gap:10px;margin-top:16px}
    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
    <button class="btn wide" type="submit">Sign in</button>
    <p class="meta" id="signinMsg" aria-live="polite"></p>
+   <button class="btn ghost wide" type="button" id="sendLink">First time, or forgot your password? Email me a link</button>
+  </form>
+ </section>
+
+ <section id="setpw" class="signin" hidden>
+  <div class="script gold">Choose a password</div>
+  <p class="sub" style="text-align:center">Pick a password for your studio dashboard. Only you will know it.</p>
+  <form class="card" id="setpwForm" novalidate>
+   <label>New password<input id="newpw" type="password" autocomplete="new-password" minlength="8" required></label>
+   <label>Type it again<input id="newpw2" type="password" autocomplete="new-password" minlength="8" required></label>
+   <button class="btn wide" type="submit">Save password</button>
+   <p class="meta" id="setpwMsg" aria-live="polite"></p>
   </form>
  </section>
 
@@ -470,7 +482,7 @@ $('rvForm').addEventListener('submit', async e => {
 // ---------- navigation and sign-in ----------
 const RENDER = { requests: renderRequests, calendar: renderCalendar, hours: renderHours, photos: renderPhotos, reviews: renderReviews };
 function showOnly(id) {
-  ['loading', 'notSetUp', 'signin', ...TABS.map(t => 'tab-' + t)].forEach(s => { $(s).hidden = s !== id; });
+  ['loading', 'notSetUp', 'signin', 'setpw', ...TABS.map(t => 'tab-' + t)].forEach(s => { $(s).hidden = s !== id; });
 }
 async function show(tab) {
   if (!TABS.includes(tab)) tab = 'requests';
@@ -505,6 +517,23 @@ $('signinForm').addEventListener('submit', async e => {
     enterApp();
   } catch (x) { msg.textContent = x.message; } finally { btn.disabled = false; }
 });
+$('sendLink').addEventListener('click', async () => {
+  const msg = $('signinMsg'), email = $('email').value.trim();
+  if (!email) { msg.textContent = 'Type your email above first, then tap this again.'; $('email').focus(); return; }
+  try { await store.sendPasswordLink(email); msg.textContent = 'Check your email for a link from Supabase. Open it on this phone to choose your password.'; }
+  catch (x) { msg.textContent = x.message; }
+});
+$('setpwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('setpwMsg'), a = $('newpw').value, b = $('newpw2').value;
+  if (a.length < 8) { msg.textContent = 'Use at least 8 characters.'; return; }
+  if (a !== b) { msg.textContent = 'The two passwords don\u2019t match.'; return; }
+  try {
+    await store.setPassword(a); $('newpw').value = $('newpw2').value = '';
+    history.replaceState(null, '', location.pathname);
+    if (await store.isAdmin()) enterApp(); else { await store.signOut(); showOnly('signin'); $('signinMsg').textContent = 'Password saved. Sign in below.'; }
+  } catch (x) { msg.textContent = x.message; }
+});
 $('signOut').addEventListener('click', async () => {
   await store.signOut(); $('tabs').hidden = true; $('signOut').hidden = true; showOnly('signin');
 });
@@ -514,7 +543,8 @@ $('demoTag').hidden = !DJ.isDemo;
 if (!store) { showOnly('notSetUp'); return; }
 if (DJ.isDemo) $('signinMsg').textContent = 'Demo: any email and password will work. Nothing is saved.';
 const session = await store.getSession();
-if (session && await store.isAdmin()) enterApp(); else showOnly('signin');
+if (store.recovery && session) showOnly('setpw');
+else if (session && await store.isAdmin()) enterApp(); else showOnly('signin');
 })();
 </script>
 </body>

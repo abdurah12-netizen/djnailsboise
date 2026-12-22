@@ -86,6 +86,8 @@
 
   // ---------- Supabase store ----------
   function supabaseStore(url, key) {
+    // Arriving from a password-reset / invite email link (read before the client consumes the URL).
+    var recovery = /type=(recovery|invite)/.test(location.hash);
     var sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
     var photoUrl = function (path) { return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; };
     var withUrl = function (rows) { return rows.map(function (p) { p.url = photoUrl(p.path); return p; }); };
@@ -106,6 +108,15 @@
         return r.data.session;
       },
       signOut: async function () { await sb.auth.signOut(); },
+      recovery: recovery,
+      sendPasswordLink: async function (email) {
+        var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        if (r.error) throw new Error('Could not send the email. Please try again in a minute.');
+      },
+      setPassword: async function (pw) {
+        var r = await sb.auth.updateUser({ password: pw });
+        if (r.error) throw new Error(r.error.message || 'Could not save the password.');
+      },
       isAdmin: async function () { var r = await sb.rpc('is_admin'); return !r.error && r.data === true; },
       listBookings: async function (fromISO) {
         return must(await sb.from('bookings').select('*').gte('date', fromISO).order('date').order('start_time'));
@@ -217,6 +228,9 @@
         signedIn = true; return wait({ user: { email: email } });
       },
       signOut: function () { signedIn = false; return wait(); },
+      recovery: false,
+      sendPasswordLink: function () { return wait(); },
+      setPassword: function () { return wait(); },
       isAdmin: function () { return wait(signedIn); },
       listBookings: function (fromISO) { return wait(copy(db.bookings.filter(function (b) { return b.date >= fromISO; }).sort(byDateTime))); },
       setBookingStatus: function (bid, status) { db.bookings.forEach(function (b) { if (b.id === bid) { b.status = status; b.decided_at = new Date().toISOString(); } }); return wait(); },

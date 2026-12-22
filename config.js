@@ -6,6 +6,6 @@
 //
 // While both are empty the site works exactly as before: text-to-book form and the built-in photos.
 window.DJ_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://dstkieuqlkedmyrxrgkx.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_XRyHwi1zb6O5I_CjdUl63A_D-jNKex3'
 };
