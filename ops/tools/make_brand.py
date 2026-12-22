@@ -1,18 +1,18 @@
-"""Make the DJ Nails Salon & Spa logo files and app icons from one set of shapes.
+"""Make the DJ Nails Studio logo files and app icons from one set of shapes.
 
 The logo is DJ's own (rose-gold foil mock-up in ops/brand/logo-reference.jpg). This redraws it flat and
 straight on: the monogram is hand-measured geometry, and the two lines of type are converted to outlines, so
 the SVGs need no web font.
 
     DJ NAILS       Marcellus Regular   (SIL Open Font License, github.com/google/fonts, ofl/marcellus)
-    SALON & SPA    Jost, weight 400    (SIL Open Font License, github.com/google/fonts, ofl/jost)
+    STUDIO    Jost, weight 400    (SIL Open Font License, github.com/google/fonts, ofl/jost)
 
 Usage (Pillow and fontTools needed; a throwaway venv outside the repo is fine):
     python -I ops/tools/make_brand.py --marcellus path/Marcellus-Regular.ttf --jost "path/Jost[wght].ttf"
     python -I ops/tools/make_brand.py --icons-only     (icons only; no fonts needed)
 
 Writes, at the site root:
-    logo.svg                  full lock-up: monogram, DJ NAILS, SALON & SPA (rose-copper foil)
+    logo.svg                  full lock-up: monogram, DJ NAILS, STUDIO (rose-copper foil)
     logo-mark.svg             the monogram alone (rose-copper foil, transparent)
     favicon.svg               the monogram on a rounded black tile
     favicon.ico               16, 32 and 48 px of the same
@@ -206,17 +206,17 @@ def make_svgs(marcellus, jost):
     # logo.svg: the full lock-up. Proportions measured from the straightened reference: the type block is
     # 1.29x the monogram's width, and the monogram sits a little right of the type's centre.
     name_w, name_cap, name_top = 1200, 200, MARK_H + 148
-    sub_w, sub_cap, sub_top = 864, 72, MARK_H + 410
+    sub_w, sub_cap, sub_top = 600, 72, MARK_H + 410
     name_x = MARK_W / 2 - 46 - name_w / 2
     sub_x = MARK_W / 2 - 48 - sub_w / 2
     name = text_path(fm, 'DJ NAILS', name_cap, name_w, name_x, name_top + name_cap)
-    sub = text_path(fj, 'SALON & SPA', sub_cap, sub_w, sub_x, sub_top + sub_cap)
+    sub = text_path(fj, 'STUDIO', sub_cap, sub_w, sub_x, sub_top + sub_cap)
     x0, x1 = name_x - pad, name_x + name_w + pad
     y0, y1 = -pad, sub_top + sub_cap + pad
     g = gradient_def('f', *foil_line(x0, y0, x1, y1))
     write(os.path.join(ROOT, 'logo.svg'),
           f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{fmt(x0)} {fmt(y0)} {fmt(x1 - x0)} {fmt(y1 - y0)}" '
-          f'role="img" aria-label="DJ Nails Salon &amp; Spa"><title>DJ Nails Salon &amp; Spa</title>'
+          f'role="img" aria-label="DJ Nails Studio"><title>DJ Nails Studio</title>'
           f'<defs>{g}</defs><g fill="url(#f)">{body}<path d="{name}"/><path d="{sub}"/></g></svg>\n')
 
 
