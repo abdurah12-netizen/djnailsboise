@@ -94,3 +94,11 @@ drop trigger if exists reviews_notify_admins on public.reviews;
 create trigger reviews_notify_admins after insert on public.reviews
   for each row when (new.source = 'client')
   execute function public.notify_admins('review');
+
+-- ---------------------------------------------------------------------------
+-- The Edge Function reads with the service role. Newer Supabase projects don't grant it table access by
+-- default, so grant only what "notify" needs (read the row and the admin list, prune dead subscriptions).
+-- ---------------------------------------------------------------------------
+grant usage on schema public to service_role;
+grant select on public.bookings, public.reviews, public.admins to service_role;
+grant select, delete on public.push_subscriptions to service_role;

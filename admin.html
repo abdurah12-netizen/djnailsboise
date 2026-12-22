@@ -302,7 +302,7 @@ const stars = n => '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
 
 // ---------- text messages DJ sends from her own phone ----------
 const MSG = {
-  approve: b => `Hi ${first(b.client_name)}! Your ${b.service} appointment with DJ Nails on ${U.dayLong(b.date)} at ${U.time12(b.start_time)} is confirmed. Thank you for booking with DJ! See you soon. Garden City studio, inside the Face Boutique building.`,
+  approve: b => `Hi ${first(b.client_name)},\nJust a friendly reminder of your ${b.service} appointment with us here at DJ Nails on ${String(b.date).slice(5,7)}/${String(b.date).slice(8,10)}/${String(b.date).slice(0,4)} at ${U.time12(b.start_time)}\n\nPlease text the letter "C" to confirm or give us a call at 986-910-9974 with questions.\nTo make it easier to find us, our address is 5907 W State St, Garden City, ID 83703, inside the Face Boutique building.\n\nWe look forward to seeing you soon!\nKindly, DJ`,
   decline: b => `Hi ${first(b.client_name)}, thank you for wanting to book with DJ Nails! I'm sorry, ${U.dayLong(b.date)} at ${U.time12(b.start_time)} isn't available. Reply with another day or time that works for you and I'll do my best to fit you in. - DJ`,
   cancel: b => `Hi ${first(b.client_name)}, I'm so sorry, but I need to cancel your ${b.service} appointment on ${U.dayLong(b.date)} at ${U.time12(b.start_time)}. Reply and we'll find a new time that works for you. - DJ`
 };
