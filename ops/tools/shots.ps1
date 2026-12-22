@@ -1,6 +1,7 @@
 # Screenshots of the booking calendar and DJ's dashboard in demo mode (?demo=1), using headless Edge
 # driven over the DevTools protocol. No Node needed.
-#   powershell -ExecutionPolicy Bypass -File ops\tools\shots.ps1 [-Widths 500,1200] [-Only booking]
+#   powershell -ExecutionPolicy Bypass -File ops\tools\shots.ps1 [-Widths 500,1200] [-Only public|booking|phone|admin]
+# The "phone" part (install + notifications) also needs Python, for a local http server.
 param(
   [int[]]$Widths = @(500, 1200),
   [string]$Only = '',
@@ -160,6 +161,51 @@ document.getElementById('bkNotes').value='Almond, medium. Gel polish on now.';do
       Invoke-Js "document.getElementById('rvOpen').click();true" | Out-Null
       Save-Element '#reviews' "07-reviews-$w.png" 0
     }
+    if (-not $Only -or $Only -eq 'phone') {
+      # "This phone" (install + notifications) needs a secure context for the service worker, so this part
+      # runs over http://127.0.0.1 with Python's built-in static server instead of file://.
+      if (-not $script:srv) {
+        $script:srv = Start-Process python -PassThru -WindowStyle Hidden -ArgumentList @('-I', '-m', 'http.server', '8931', '--bind', '127.0.0.1', '--directory', $root)
+        Start-Sleep -Milliseconds 1200
+      }
+      $http = 'http://127.0.0.1:8931'
+      $android = 'Mozilla/5.0 (Linux; Android 14; SM-S921U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+      $iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'
+      function Enter-Demo([string]$ua, [string]$inject) {
+        Invoke-Cdp 'Emulation.setUserAgentOverride' @{ userAgent = $ua } | Out-Null
+        $sid = $null
+        if ($inject) { $sid = ((Invoke-Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = $inject }) | ConvertFrom-Json).result.identifier }
+        Set-Viewport $w 900
+        Invoke-Cdp 'Page.navigate' @{ url = "$http/admin.html?demo=1" } | Out-Null
+        Start-Sleep -Milliseconds 400
+        Wait-Js "document.readyState==='complete'"
+        Invoke-Js 'document.fonts.ready.then(()=>true)' | Out-Null
+        Wait-Js "!document.getElementById('signin').hidden"
+        Invoke-Js "document.getElementById('email').value='dj@example.com';document.getElementById('password').value='demo';document.querySelector('#signinForm button').click();true" | Out-Null
+        Wait-Js "document.querySelector('#reqList [data-approve]') && document.getElementById('pushMsg').textContent"
+        if ($sid) { Invoke-Cdp 'Page.removeScriptToEvaluateOnNewDocument' @{ identifier = $sid } | Out-Null }
+      }
+      try { Invoke-Cdp 'Browser.grantPermissions' @{ origin = $http; permissions = @('notifications') } | Out-Null } catch { Write-Host "  (could not pre-grant notifications: $_)" }
+      # Android Chrome: the browser offers installation (simulated beforeinstallprompt).
+      Enter-Demo $android ''
+      Invoke-Js "(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e);return true})()" | Out-Null
+      Start-Sleep -Milliseconds 300
+      Save-Element '#device' "20-phone-android-off-$w.png"
+      Invoke-Js "document.getElementById('pushToggle').click();true" | Out-Null
+      Wait-Js "document.getElementById('pushToggle').checked && !document.getElementById('pushToggle').disabled"
+      Save-Element '#device' "21-phone-android-on-$w.png"
+      Invoke-Js "window.scrollTo(0,0);document.querySelector('nav').style.position='';true" | Out-Null
+      Invoke-Js "location.hash='calendar';true" | Out-Null
+      Wait-Js "!document.getElementById('tab-calendar').hidden"
+      Invoke-Js "document.getElementById('bellBtn').click();true" | Out-Null
+      Wait-Js "!document.getElementById('tab-requests').hidden"
+      Start-Sleep -Milliseconds 900
+      Save-Viewport "23-phone-bell-jumps-here-$w.png"
+      # iPhone, Safari tab (not yet on the Home Screen): Safari tabs have no PushManager and never offer an install prompt.
+      Enter-Demo $iphone "delete window.PushManager;addEventListener('beforeinstallprompt',e=>{e.preventDefault();e.stopImmediatePropagation()},true);"
+      Save-Element '#device' "22-phone-iphone-safari-$w.png"
+      Invoke-Cdp 'Emulation.setUserAgentOverride' @{ userAgent = '' } | Out-Null
+    }
     if (-not $Only -or $Only -eq 'admin') {
       Open-Page 'admin.html?demo=1' $w
       Wait-Js "!document.getElementById('signin').hidden"
@@ -188,6 +234,7 @@ document.getElementById('bkNotes').value='Almond, medium. Gel polish on now.';do
 }
 finally {
   if ($ws) { $ws.Dispose() }
+  if ($script:srv -and -not $script:srv.HasExited) { Stop-Process -Id $script:srv.Id -Force }
   if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
   Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Milliseconds 500

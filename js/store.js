@@ -147,7 +147,18 @@
       listAllReviews: async function () { return must(await sb.from('reviews').select('*').order('created_at', { ascending: false })); },
       setReviewStatus: async function (id, status) { must(await sb.from('reviews').update({ status: status }).eq('id', id)); },
       addReview: async function (r) { must(await sb.from('reviews').insert(Object.assign({ status: 'approved', source: 'dj' }, r))); },
-      deleteReview: async function (id) { must(await sb.from('reviews').delete().eq('id', id)); }
+      deleteReview: async function (id) { must(await sb.from('reviews').delete().eq('id', id)); },
+      // Push notifications for this device (supabase/push.sql). Rows are private to the admin who saved them.
+      savePushSubscription: async function (sub, userAgent) {
+        var k = sub.keys || {};
+        var r = await sb.from('push_subscriptions').insert({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, user_agent: String(userAgent || '').slice(0, 400) });
+        // 23505 = this phone is already saved, which is fine.
+        if (r.error && r.error.code !== '23505') { var e = new Error('Could not save notifications for this phone. Please try again.'); e.cause = r.error; throw e; }
+      },
+      deletePushSubscription: async function (endpoint) {
+        var r = await sb.from('push_subscriptions').delete().eq('endpoint', endpoint);
+        if (r.error) { var e = new Error('Could not turn off notifications. Please try again.'); e.cause = r.error; throw e; }
+      }
     };
   }
 
@@ -197,6 +208,7 @@
         { id: nid(), created_at: ago(8), name: 'Ana', text: 'Great vibe, will be back.', rating: 4, status: 'pending', source: 'client' },
         { id: nid(), created_at: ago(500), name: 'test', text: 'asdf', rating: 1, status: 'hidden', source: 'client' }
       ],
+      push: [],
       photos: [0, 1, 2, 3, 4].map(function (n) { return { id: nid(), created_at: ago(100 - n), path: 'sample-' + n + '.jpg', caption: ['Nude V French with gems', 'Milky pink with hearts', 'Gold chrome almonds', 'Soft pink ombre', 'Black and pink art'][n], sort_order: n, visible: n !== 4, url: samplePhoto(n) }; })
     };
     var wait = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 120); }); };
@@ -248,7 +260,9 @@
       listAllReviews: function () { return wait(copy(db.reviews)); },
       setReviewStatus: function (rid, status) { db.reviews.forEach(function (r) { if (r.id === rid) r.status = status; }); return wait(); },
       addReview: function (r) { db.reviews.unshift(Object.assign({ id: nid(), created_at: new Date().toISOString(), status: 'approved', source: 'dj' }, r)); return wait(); },
-      deleteReview: function (rid) { db.reviews = db.reviews.filter(function (r) { return r.id !== rid; }); return wait(); }
+      deleteReview: function (rid) { db.reviews = db.reviews.filter(function (r) { return r.id !== rid; }); return wait(); },
+      savePushSubscription: function (sub) { if (db.push.indexOf(sub.endpoint) < 0) db.push.push(sub.endpoint); return wait(); },
+      deletePushSubscription: function (endpoint) { db.push = db.push.filter(function (e) { return e !== endpoint; }); return wait(); }
     };
   }
 

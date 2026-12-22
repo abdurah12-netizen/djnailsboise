@@ -93,6 +93,30 @@ Screen** so it opens like an app. You stay signed in until you tap **Sign out**.
 - **Reviews**: reviews from clients wait here until you **Approve** them; **Hide** keeps one off the site.
   Under **Add a testimonial** you can add kind words a client sent you by text or DM.
 
+### The dashboard as an app, with notifications
+
+At the bottom of **Requests**, under **This phone** (the bell at the top jumps there):
+
+- **Install app**: on Android (Chrome) tap **Install app**. On iPhone, in Safari, tap Share, then
+  **Add to Home Screen**. The app opens straight to Requests.
+- **Turn on notifications**: each phone turns it on for itself. New booking requests show up as
+  "New booking request: service, day and time", and new client reviews as "New review to approve". Tapping one opens
+  the right tab. On iPhone this only works in the Home Screen app (iOS 16.4 or later). Signing out turns
+  notifications off on that phone.
+
+How it fits together:
+- `manifest.webmanifest` and the icons in `icons/` (made by `ops/tools/make_icons.py`) are linked only from
+  `admin.html`.
+- `sw.js` shows notifications and a tiny offline page (`offline.html`). It caches no data and never touches
+  Supabase or the public page.
+- `supabase/push.sql` adds the `push_subscriptions` table and the triggers. They call the Edge Function
+  `supabase/functions/notify` with only the row id.
+- The function reads the row and sends the push. Pushes never include a client's phone or email.
+
+One-time setup (VAPID keys, Vault secrets, function secrets and deploy) is in Grant's report of 2026-12-22, under
+"Needs owner". Make keys with `python -I ops/tools/make_vapid_keys.py`. Only the **public** key goes in
+`config.js`; the private key goes only in the Edge Function secrets.
+
 ### Try it without Supabase (demo mode)
 
 Add `?demo=1` to either page, for example `index.html?demo=1` or `admin.html?demo=1` (any email and password
