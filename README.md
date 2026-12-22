@@ -105,8 +105,9 @@ At the bottom of **Requests**, under **This phone** (the bell at the top jumps t
   notifications off on that phone.
 
 How it fits together:
-- `manifest.webmanifest` and the icons in `icons/` (made by `ops/tools/make_icons.py`) are linked only from
-  `admin.html`.
+- `manifest.webmanifest` is linked only from `admin.html`. The logo (`logo.svg`, `logo-mark.svg`), the favicon
+  (`favicon.svg`, `favicon.ico`) and the icons in `icons/` are all made by `ops/tools/make_brand.py`.
+  `index.html` links the favicon and the apple-touch-icon, but not the manifest.
 - `sw.js` shows notifications and a tiny offline page (`offline.html`). It caches no data and never touches
   Supabase or the public page.
 - `supabase/push.sql` adds the `push_subscriptions` table and the triggers. They call the Edge Function

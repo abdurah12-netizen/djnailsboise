@@ -7,7 +7,7 @@
 // it stores is offline.html. The public site (index.html) is never intercepted.
 'use strict';
 
-const SHELL = 'dj-shell-v1';
+const SHELL = 'dj-shell-v2'; // v2: rose-copper offline page
 const OFFLINE = '/offline.html';
 const DASHBOARD = '/admin.html';
 

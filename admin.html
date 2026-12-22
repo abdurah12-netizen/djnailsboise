@@ -13,59 +13,60 @@
 <title>DJ Nails studio dashboard</title>
 <!-- The installable app is the dashboard only: the public page (index.html) does not link the manifest. -->
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cinzel:wght@500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0909;--blush:#151011;--pink:#e9a3b6;--ink:#f6ece6;--soft:#bfaeb0;--card:#1a1415;--line:#3a2c2a;--goldtx:#f3d3a8;
---gold:linear-gradient(100deg,#b8875c 0%,#f3d3a8 35%,#c99567 55%,#f6dcb6 75%,#a9744c 100%);--tabh:68px}
+:root{color-scheme:dark;--bg:#0b0909;--blush:#151011;--ink:#f6ece6;--soft:#bfaeb0;--card:#1a1415;--line:#3a2c2a;--copper:#b47a6b;--rose:#e8b9aa;--rosefill:#d29a8b;--edge:#4a3330;
+--foil:linear-gradient(100deg,#b07263 0%,#ecc1b2 35%,#b87c6c 55%,#f3d0c3 75%,#b07263 100%);--tabh:68px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-a{color:var(--pink)}
+a{color:var(--rose)}
 img{display:block;max-width:100%}
 .script{font-family:Allura,cursive;font-weight:400}
-.gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.logo{font-size:36px;line-height:1;margin-right:auto;text-decoration:none;white-space:nowrap}
+.logo{display:block;line-height:0;margin-right:auto;padding:4px 0}
 #signOut{white-space:nowrap;padding:0 14px}
-@media(max-width:420px){header .wrap{gap:8px}.logo{font-size:32px}}
-.logo span:last-child{color:var(--pink);-webkit-text-fill-color:var(--pink)}
-.demo{background:var(--pink);color:#1a1012;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+@media(max-width:420px){header .wrap{gap:8px}}
+.logo img{height:40px;width:auto}
+.demo{background:var(--rosefill);color:#1a1012;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 main{padding:18px 0 calc(var(--tabh) + 40px + env(safe-area-inset-bottom))}
 h1{font-size:52px;line-height:1;margin:6px 0 4px}
-h2{font:500 16px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--goldtx);margin:28px 0 12px}
+h2{font:500 16px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--rose);margin:28px 0 12px}
 .sub{color:var(--soft);margin:0 0 16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:999px;background:var(--gold);color:#1a1012;text-decoration:none;font:600 17px Jost,sans-serif;border:0;cursor:pointer;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:999px;background:var(--foil);color:#1a1012;text-decoration:none;font:600 17px Jost,sans-serif;border:0;cursor:pointer;text-align:center}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
-.btn.pink{background:var(--pink)}
+.btn.rose{background:var(--rosefill)}
 .btn.small{min-height:44px;padding:0 16px;font-size:15px}
 .btn.danger{background:transparent;color:#ffb4b4;border:1.5px solid #7a3a3a}
 .btn:disabled{opacity:.5}
 .btn.wide{width:100%}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 label{display:grid;gap:6px;font-size:15px;color:var(--soft)}
 input,select,textarea{font:17px Jost,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;width:100%}
-input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:#e9a3b6;margin:0}
-.card{background:var(--card);border:1px solid #4a3a30;border-radius:22px;padding:18px;margin-bottom:14px}
-.card.new{border-color:#c99567}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:#d29a8b;margin:0}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:18px;margin-bottom:14px}
+.card.new{border-color:var(--copper)}
 .when{font-size:20px;font-weight:600}
-.when span{color:var(--pink);font-weight:500}
-.svc{color:var(--goldtx);margin:2px 0 8px}
+.when span{color:var(--rose);font-weight:500}
+.svc{color:var(--rose);margin:2px 0 8px}
 .who{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .who a{font-weight:500;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .notes{background:var(--blush);border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;font-size:16px}
 .meta{color:var(--soft);font-size:14px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:#2a1a1d;color:var(--pink)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:#2a1916;color:var(--rose)}
 .pill.approved{background:#1f2a1d;color:#b9e3a8}.pill.declined,.pill.cancelled{background:#2a1d1d;color:#ffb4b4}
 .empty{text-align:center;color:var(--soft);padding:28px 10px;border:1.5px dashed var(--line);border-radius:22px}
-.empty .script{font-size:40px;display:block;color:var(--pink)}
-.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font:500 15px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--goldtx)}
+.empty .script{font-size:40px;display:block;color:var(--rose)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font:500 15px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--rose)}
 .appt{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:start}
 .appt .t{font-weight:600;font-size:18px}
 /* hours */
@@ -91,19 +92,20 @@ form.card{display:grid;gap:14px}
 .ph .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .ph .tools .btn{padding:0;min-height:46px;font-size:15px;border-radius:14px}
 .ph input{margin-top:8px}
-.stars{color:var(--goldtx);letter-spacing:2px}
+.stars{color:var(--rose);letter-spacing:2px}
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120d0e;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
 .tabs button{position:relative;height:var(--tabh);background:none;border:0;color:var(--soft);font:500 12px Jost,sans-serif;display:grid;place-items:center;align-content:center;gap:3px;cursor:pointer;padding:0}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-current=page]{color:var(--pink)}
-.tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:20px;height:20px;border-radius:10px;background:var(--pink);color:#1a1012;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.tabs button[aria-current=page]{color:var(--rose)}
+.tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:20px;height:20px;border-radius:10px;background:var(--rose);color:#1a1012;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 /* sign in */
 .signin{max-width:420px;margin:8vh auto 0}
 .signin .script{font-size:64px;line-height:1;text-align:center}
+.signin .lockup{width:150px;height:auto;margin:0 auto 18px}
 /* dialog + toast */
-dialog{border:1px solid #c99567;border-radius:24px;background:var(--card);color:var(--ink);padding:22px;width:min(92vw,460px);max-height:88vh;overflow:auto}
+dialog{border:1px solid var(--copper);border-radius:24px;background:var(--card);color:var(--ink);padding:22px;width:min(92vw,460px);max-height:88vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog h3{font-family:Allura,cursive;font-weight:400;font-size:44px;line-height:1;margin:0 0 8px}
 dialog .msg{background:var(--blush);border-radius:14px;padding:12px 14px;margin:12px 0;white-space:pre-wrap;font-size:16px}
@@ -111,7 +113,7 @@ dialog .btns{display:grid;gap:10px;margin-top:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:#1a1012;border-radius:999px;padding:12px 20px;font-weight:500;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.bad{background:#ffb4b4}
 /* this phone: install + notifications */
-.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--goldtx);cursor:pointer;padding:0}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--rose);cursor:pointer;padding:0}
 .iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #device{scroll-margin-top:calc(70px + env(safe-area-inset-top))}
 .opt{display:flex;align-items:center;gap:14px;min-height:44px}
@@ -121,11 +123,11 @@ dialog .btns{display:grid;gap:10px;margin-top:16px}
 .opt + .btn,.opt + ol{margin-top:14px}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
 .steps li{display:flex;align-items:center;gap:12px;background:var(--blush);border-radius:14px;padding:10px 12px;counter-increment:s}
-.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#1a1012;font-weight:700;display:grid;place-items:center;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--rose);color:#1a1012;font-weight:700;display:grid;place-items:center;font-size:15px}
 .steps svg{width:22px;height:22px;flex:none;fill:none;stroke:#7fb2ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
 .switch{appearance:none;-webkit-appearance:none;flex:none;width:58px!important;height:34px!important;min-height:0;border-radius:999px;background:#3a2c2a;border:0;padding:0;position:relative;cursor:pointer;transition:background .2s;margin:0}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--ink);transition:transform .2s}
-.switch:checked{background:var(--pink)}
+.switch:checked{background:var(--rose)}
 .switch:checked::after{transform:translateX(24px);background:#1a1012}
 .switch:disabled{opacity:.45;cursor:default}
 label.opt{color:var(--ink);font-size:17px;cursor:pointer}
@@ -135,7 +137,7 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
 </head>
 <body>
 <header><div class="wrap">
- <a class="logo script" href="#requests"><span class="gold">DJ Nails</span> <span>&#9825;</span></a>
+ <a class="logo" href="#requests"><img src="logo-mark.svg" width="36" height="40" alt="DJ Nails Salon &amp; Spa"></a>
  <span class="demo" id="demoTag" hidden>Demo</span>
  <button class="iconbtn" id="bellBtn" type="button" hidden aria-label="App and notifications" title="App and notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
  <button class="btn ghost small" id="signOut" type="button" hidden>Sign out</button>
@@ -145,12 +147,13 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
  <section id="loading"><p class="sub">Loading&hellip;</p></section>
 
  <section id="notSetUp" hidden>
-  <h1 class="script gold">Almost ready</h1>
+  <h1 class="script foil">Almost ready</h1>
   <p class="sub">The dashboard isn't connected yet. The owner needs to finish the setup steps in the README (Supabase project and <code>config.js</code>).</p>
  </section>
 
  <section id="signin" class="signin" hidden>
-  <div class="script gold">Hi DJ</div>
+  <img class="lockup" src="logo.svg" width="1240" height="1547" alt="DJ Nails Salon &amp; Spa">
+  <div class="script foil">Hi DJ</div>
   <p class="sub" style="text-align:center">Sign in to your studio dashboard.</p>
   <form class="card" id="signinForm" novalidate>
    <label>Email<input id="email" type="email" autocomplete="username" inputmode="email" required></label>
@@ -162,7 +165,7 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
  </section>
 
  <section id="setpw" class="signin" hidden>
-  <div class="script gold">Choose a password</div>
+  <div class="script foil">Choose a password</div>
   <p class="sub" style="text-align:center">Pick a password for your studio dashboard. Only you will know it.</p>
   <form class="card" id="setpwForm" novalidate>
    <label>New password<input id="newpw" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -173,7 +176,7 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
  </section>
 
  <section id="tab-requests" hidden>
-  <h1 class="script gold">Requests</h1>
+  <h1 class="script foil">Requests</h1>
   <p class="sub">Tap Approve, then send the text it writes for you.</p>
   <div id="reqList"></div>
   <h2>Recent decisions</h2>
@@ -198,13 +201,13 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
  </section>
 
  <section id="tab-calendar" hidden>
-  <h1 class="script gold">Calendar</h1>
+  <h1 class="script foil">Calendar</h1>
   <p class="sub">Your confirmed appointments.</p>
   <div id="calList"></div>
  </section>
 
  <section id="tab-hours" hidden>
-  <h1 class="script gold">Hours</h1>
+  <h1 class="script foil">Hours</h1>
   <p class="sub">Clients can only request times inside these hours.</p>
   <form id="hoursForm" novalidate>
    <div class="hrs" id="hrs"></div>
@@ -219,13 +222,13 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
     <label>To<input id="blkTo" type="time" step="900" value="14:00"></label>
    </div>
    <label>Note to yourself (optional, clients don't see it)<input id="blkReason" maxlength="120" placeholder="Day off, appointment..."></label>
-   <button class="btn pink wide" type="submit">Block this time</button>
+   <button class="btn rose wide" type="submit">Block this time</button>
   </form>
   <div id="blkList"></div>
  </section>
 
  <section id="tab-photos" hidden>
-  <h1 class="script gold">Photos</h1>
+  <h1 class="script foil">Photos</h1>
   <p class="sub">These show in the gallery on your site, in this order.</p>
   <label class="btn wide upl">Add photos from your camera roll<input type="file" id="photoInput" accept="image/*" multiple></label>
   <p class="meta" id="uplMsg" aria-live="polite"></p>
@@ -233,7 +236,7 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
  </section>
 
  <section id="tab-reviews" hidden>
-  <h1 class="script gold">Reviews</h1>
+  <h1 class="script foil">Reviews</h1>
   <p class="sub">New reviews wait here until you approve them.</p>
   <div id="rvPending"></div>
   <h2>Add a testimonial</h2>
@@ -241,7 +244,7 @@ label.opt{color:var(--ink);font-size:17px;cursor:pointer}
    <label>Client's name<input id="rvName" maxlength="60" required placeholder="First name and initial"></label>
    <label>Stars<select id="rvRating"><option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; 5</option><option value="4">&#9733;&#9733;&#9733;&#9733; 4</option><option value="3">&#9733;&#9733;&#9733; 3</option><option value="2">&#9733;&#9733; 2</option><option value="1">&#9733; 1</option></select></label>
    <label>What she said<textarea id="rvText" rows="4" maxlength="800" required></textarea></label>
-   <button class="btn pink wide" type="submit">Add to my site</button>
+   <button class="btn rose wide" type="submit">Add to my site</button>
   </form>
   <h2>On your site</h2>
   <div id="rvLive"></div>
@@ -307,7 +310,7 @@ const MSG = {
   cancel: b => `Hi ${first(b.client_name)}, I'm so sorry, but I need to cancel your ${b.service} appointment on ${U.dayLong(b.date)} at ${U.time12(b.start_time)}. Reply and we'll find a new time that works for you. - DJ`
 };
 function textSheet(title, b, body) {
-  return ask(`<h3 class="gold">${esc(title)}</h3><p style="margin:0">Send ${esc(first(b.client_name))} this text from your phone:</p><div class="msg">${esc(body)}</div>` +
+  return ask(`<h3 class="foil">${esc(title)}</h3><p style="margin:0">Send ${esc(first(b.client_name))} this text from your phone:</p><div class="msg">${esc(body)}</div>` +
     `<a class="btn wide" href="${esc(U.smsLink(b.client_phone, body))}">Open Messages</a>`, [{ label: 'Done', value: 'done', cls: 'ghost' }]);
 }
 
@@ -340,7 +343,7 @@ async function renderRequests() {
   }));
   $('reqList').querySelectorAll('[data-decline]').forEach(btn => btn.addEventListener('click', async () => {
     const b = find(btn.dataset.decline);
-    const choice = await ask(`<h3 class="gold">Decline?</h3><p>${esc(b.client_name)} asked for <b>${esc(b.service)}</b> on ${esc(when(b))}. The time opens up again for others.</p>`,
+    const choice = await ask(`<h3 class="foil">Decline?</h3><p>${esc(b.client_name)} asked for <b>${esc(b.service)}</b> on ${esc(when(b))}. The time opens up again for others.</p>`,
       [{ label: 'Decline and send a kind text', value: 'text' }, { label: 'Decline without a text', value: 'quiet', cls: 'ghost' }, { label: 'Keep the request', value: null, cls: 'ghost' }]);
     if (!choice) return;
     await busy(btn, () => store.setBookingStatus(b.id, 'declined'));
@@ -373,8 +376,8 @@ async function renderCalendar() {
   $('calList').innerHTML = html;
   $('calList').querySelectorAll('[data-cancel]').forEach(btn => btn.addEventListener('click', async () => {
     const b = appts.find(x => x.id === btn.dataset.cancel);
-    const choice = await ask(`<h3 class="gold">Cancel?</h3><p>${esc(b.client_name)}, <b>${esc(b.service)}</b>, ${esc(when(b))}.</p>`,
-      [{ label: 'Cancel and text her', value: 'text', cls: 'pink' }, { label: 'Cancel without a text', value: 'quiet', cls: 'ghost' }, { label: 'Keep the appointment', value: null, cls: 'ghost' }]);
+    const choice = await ask(`<h3 class="foil">Cancel?</h3><p>${esc(b.client_name)}, <b>${esc(b.service)}</b>, ${esc(when(b))}.</p>`,
+      [{ label: 'Cancel and text her', value: 'text', cls: 'rose' }, { label: 'Cancel without a text', value: 'quiet', cls: 'ghost' }, { label: 'Keep the appointment', value: null, cls: 'ghost' }]);
     if (!choice) return;
     await busy(btn, () => store.setBookingStatus(b.id, 'cancelled'));
     renderCalendar();
@@ -462,7 +465,7 @@ $('photoList').addEventListener('click', async e => {
   } else if (btn.hasAttribute('data-vis')) {
     await busy(btn, () => store.updatePhoto(p.id, { visible: !p.visible })); toast(p.visible ? 'Hidden from your site' : 'Showing on your site'); renderPhotos();
   } else if (btn.hasAttribute('data-del')) {
-    const ok = await ask(`<h3 class="gold">Delete photo?</h3><img src="${esc(p.url)}" alt="" style="max-height:200px;border-radius:14px;margin:8px auto">`, [{ label: 'Delete', value: true, cls: 'danger' }, { label: 'Keep it', value: false, cls: 'ghost' }]);
+    const ok = await ask(`<h3 class="foil">Delete photo?</h3><img src="${esc(p.url)}" alt="" style="max-height:200px;border-radius:14px;margin:8px auto">`, [{ label: 'Delete', value: true, cls: 'danger' }, { label: 'Keep it', value: false, cls: 'ghost' }]);
     if (!ok) return;
     await busy(btn, () => store.deletePhoto(p)); toast('Deleted'); renderPhotos();
   }
@@ -508,7 +511,7 @@ document.getElementById('tab-reviews').addEventListener('click', async e => {
   const btn = e.target.closest('[data-rv]'); if (!btn) return;
   const id = btn.dataset.rv, what = btn.dataset.do;
   if (what === 'delete') {
-    const ok = await ask('<h3 class="gold">Delete review?</h3><p>This can\'t be undone.</p>', [{ label: 'Delete', value: true, cls: 'danger' }, { label: 'Keep it', value: false, cls: 'ghost' }]);
+    const ok = await ask('<h3 class="foil">Delete review?</h3><p>This can\'t be undone.</p>', [{ label: 'Delete', value: true, cls: 'danger' }, { label: 'Keep it', value: false, cls: 'ghost' }]);
     if (!ok) return;
     await busy(btn, () => store.deleteReview(id)); toast('Deleted');
   } else {
