@@ -9,7 +9,8 @@
 //   VAPID_PUBLIC_KEY    same value as VAPID_PUBLIC_KEY in config.js
 //   VAPID_PRIVATE_KEY   private half, only here
 //   VAPID_SUBJECT       e.g. https://djnailsboise.com
-// Provided by Supabase automatically: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+// Provided by Supabase automatically: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// (fallback: a secret named NOTIFY_SERVICE_KEY, see below).
 //
 // Deploy with JWT verification OFF (the trigger sends the shared secret instead of a user token).
 //
@@ -70,7 +71,11 @@ Deno.serve(async (req) => {
   const vapidPublic = env('VAPID_PUBLIC_KEY'), vapidPrivate = env('VAPID_PRIVATE_KEY'), subject = env('VAPID_SUBJECT');
   if (!vapidPublic || !vapidPrivate || !subject) return json({ error: 'VAPID secrets not set' }, 500);
 
-  const sb = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
+  // NOTIFY_SERVICE_KEY: optional, only if this project doesn't provide SUPABASE_SERVICE_ROLE_KEY
+  // (then a "secret" API key from Project Settings > API Keys goes there).
+  const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY') || env('NOTIFY_SERVICE_KEY');
+  if (!serviceKey) return json({ error: 'service key not available' }, 500);
+  const sb = createClient(env('SUPABASE_URL'), serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
