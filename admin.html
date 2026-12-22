@@ -7,9 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0909">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DJ Studio">
+<meta name="apple-mobile-web-app-title" content="DJ Nails">
 <title>DJ Nails studio dashboard</title>
+<!-- The installable app is the dashboard only: the public page (index.html) does not link the manifest. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cinzel:wght@500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +30,9 @@ img{display:block;max-width:100%}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.logo{font-size:36px;line-height:1;margin-right:auto;text-decoration:none}
+.logo{font-size:36px;line-height:1;margin-right:auto;text-decoration:none;white-space:nowrap}
+#signOut{white-space:nowrap;padding:0 14px}
+@media(max-width:420px){header .wrap{gap:8px}.logo{font-size:32px}}
 .logo span:last-child{color:var(--pink);-webkit-text-fill-color:var(--pink)}
 .demo{background:var(--pink);color:#1a1012;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 main{padding:18px 0 calc(var(--tabh) + 40px + env(safe-area-inset-bottom))}
@@ -103,6 +110,26 @@ dialog .msg{background:var(--blush);border-radius:14px;padding:12px 14px;margin:
 dialog .btns{display:grid;gap:10px;margin-top:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:#1a1012;border-radius:999px;padding:12px 20px;font-weight:500;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.bad{background:#ffb4b4}
+/* this phone: install + notifications */
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--goldtx);cursor:pointer;padding:0}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#device{scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+.opt{display:flex;align-items:center;gap:14px;min-height:44px}
+.opt .txt{flex:1;display:grid;gap:2px}
+.opt b{font-size:18px;font-weight:600}
+.opt img{width:52px;height:52px;border-radius:12px;flex:none}
+.opt + .btn,.opt + ol{margin-top:14px}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.steps li{display:flex;align-items:center;gap:12px;background:var(--blush);border-radius:14px;padding:10px 12px;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#1a1012;font-weight:700;display:grid;place-items:center;font-size:15px}
+.steps svg{width:22px;height:22px;flex:none;fill:none;stroke:#7fb2ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
+.switch{appearance:none;-webkit-appearance:none;flex:none;width:58px!important;height:34px!important;min-height:0;border-radius:999px;background:#3a2c2a;border:0;padding:0;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch:checked{background:var(--pink)}
+.switch:checked::after{transform:translateX(24px);background:#1a1012}
+.switch:disabled{opacity:.45;cursor:default}
+label.opt{color:var(--ink);font-size:17px;cursor:pointer}
+.note{background:var(--blush);border-radius:14px;padding:10px 12px;margin:12px 0 0;font-size:15px;color:var(--soft)}
 @media(min-width:900px){.wrap{max-width:880px}}
 </style>
 </head>
@@ -110,6 +137,7 @@ dialog .btns{display:grid;gap:10px;margin-top:16px}
 <header><div class="wrap">
  <a class="logo script" href="#requests"><span class="gold">DJ Nails</span> <span>&#9825;</span></a>
  <span class="demo" id="demoTag" hidden>Demo</span>
+ <button class="iconbtn" id="bellBtn" type="button" hidden aria-label="App and notifications" title="App and notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
  <button class="btn ghost small" id="signOut" type="button" hidden>Sign out</button>
 </div></header>
 
@@ -150,6 +178,23 @@ dialog .btns{display:grid;gap:10px;margin-top:16px}
   <div id="reqList"></div>
   <h2>Recent decisions</h2>
   <div id="reqPast"></div>
+
+  <div id="device">
+   <h2>This phone</h2>
+   <div class="card" id="installCard">
+    <div class="opt"><img src="icons/icon-192.png" alt=""><div class="txt"><b id="installTitle">Studio app</b><span class="meta" id="installMsg" aria-live="polite"></span></div></div>
+    <button class="btn wide" type="button" id="installBtn" hidden>Install app</button>
+    <ol class="steps" id="iosSteps" hidden>
+     <li><span>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-label="Share icon"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> at the bottom of Safari</span></li>
+     <li><span>Scroll down and tap <b>Add to Home Screen</b></span></li>
+     <li><span>Tap <b>Add</b>, then open DJ Nails from your Home Screen</span></li>
+    </ol>
+   </div>
+   <div class="card" id="pushCard">
+    <label class="opt" for="pushToggle"><span class="txt"><b id="pushTitle">Turn on notifications</b><span class="meta" id="pushMsg" aria-live="polite"></span></span><input type="checkbox" class="switch" role="switch" id="pushToggle"></label>
+    <p class="note" id="pushNote" hidden></p>
+   </div>
+  </div>
  </section>
 
  <section id="tab-calendar" hidden>
@@ -479,6 +524,133 @@ $('rvForm').addEventListener('submit', async e => {
   $('rvName').value = ''; $('rvText').value = ''; toast('Added to your site'); renderReviews();
 });
 
+// ---------- This phone: install the app, notifications ----------
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const VAPID = String((window.DJ_CONFIG || {}).VAPID_PUBLIC_KEY || '').trim();
+const pushCapable = () => window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let installEvt = null, justInstalled = false, swReg = null, demoPush = false;
+
+// The service worker only shows notifications and a tiny offline page; it caches no data.
+const swReady = (window.isSecureContext && 'serviceWorker' in navigator)
+  ? navigator.serviceWorker.register('sw.js').then(r => { swReg = r; return r; }).catch(e => { console.warn('DJ Nails: service worker', e); return null; })
+  : Promise.resolve(null);
+
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; justInstalled = true; renderInstall(); toast('Installed. DJ Nails is on your home screen.'); });
+
+function renderInstall() {
+  const msg = $('installMsg');
+  $('installBtn').hidden = true; $('iosSteps').hidden = true;
+  if (standalone()) { $('installTitle').textContent = 'App installed'; msg.textContent = 'You\u2019re using the DJ Nails app.'; }
+  else if (justInstalled) { $('installTitle').textContent = 'App installed'; msg.textContent = 'Open DJ Nails from your home screen.'; }
+  else if (installEvt) { $('installTitle').textContent = 'Install the studio app'; msg.textContent = 'Your dashboard on your home screen, full screen, with its own icon.'; $('installBtn').hidden = false; }
+  else if (isIOS) { $('installTitle').textContent = 'Add to Home Screen'; msg.textContent = 'Put your dashboard on your iPhone like an app. In Safari:'; $('iosSteps').hidden = false; }
+  else { $('installTitle').textContent = 'Install the studio app'; msg.textContent = 'In Chrome, tap the \u22ee menu, then \u201cAdd to home screen\u201d or \u201cInstall app\u201d. If you see \u201cOpen app\u201d, it\u2019s already installed.'; }
+}
+$('installBtn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  const evt = installEvt; installEvt = null;
+  evt.prompt();
+  try { await evt.userChoice; } catch (e) { /* closed */ }
+  renderInstall();
+});
+
+// VAPID public key (base64url) -> bytes for pushManager.subscribe.
+function keyBytes(b64) {
+  const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+function sameKey(buf, b64) {
+  if (!buf) return true; // browser doesn't say: assume it matches
+  const a = new Uint8Array(buf), b = keyBytes(b64);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+async function currentSub() {
+  const reg = swReg || await swReady;
+  if (!reg || !reg.pushManager) return null;
+  try { return await reg.pushManager.getSubscription(); } catch (e) { return null; }
+}
+async function renderPush() {
+  const t = $('pushToggle'), note = $('pushNote');
+  let on = false, can = true, msg = 'Get a notification on this phone for every new booking request and review.', warn = '';
+  if (!pushCapable() || !(await swReady)) {
+    can = false; msg = 'Not available on this phone yet.';
+    warn = isIOS
+      ? (standalone() ? 'This iPhone needs iOS 16.4 or later for app notifications: Settings, General, Software Update.'
+                      : 'On iPhone, notifications only work after Add to Home Screen (iOS 16.4 or later). Add the app above, open DJ Nails from your Home Screen, then turn this on there.')
+      : 'This browser can\u2019t show notifications. On Android, open this page in Chrome.';
+  } else if (Notification.permission === 'denied') {
+    can = false; msg = 'Blocked on this phone.';
+    warn = isIOS ? 'Open iPhone Settings, Notifications, DJ Nails, and turn on Allow Notifications. Then come back here.'
+                 : 'In Chrome, tap the \u22ee menu, Settings, Site settings, Notifications, and allow djnailsboise.com. Then come back here.';
+  } else if (DJ.isDemo) {
+    on = demoPush;
+    if (on) msg = 'On. This phone gets a notification for every new booking request and review.';
+    warn = 'Demo: nothing is sent and nothing is saved.';
+  } else if (!VAPID) {
+    can = false; msg = 'Coming soon.'; warn = 'Notifications aren\u2019t switched on for the studio yet. The owner is setting them up.';
+  } else {
+    on = Notification.permission === 'granted' && !!(await currentSub());
+    if (on) msg = 'On. This phone gets a notification for every new booking request and review. Signing out turns them off.';
+  }
+  t.checked = on; t.disabled = !can;
+  $('pushTitle').textContent = on ? 'Notifications are on' : 'Turn on notifications';
+  $('pushMsg').textContent = msg;
+  note.textContent = warn; note.hidden = !warn;
+}
+async function pushOn() {
+  // Must be the first await, so iPhone sees it as a tap.
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Notifications are blocked. See the note below.' : 'Tap Allow to turn on notifications.');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && !sameKey(sub.options && sub.options.applicationServerKey, VAPID)) { await sub.unsubscribe(); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID) });
+  try { await store.savePushSubscription(sub.toJSON(), navigator.userAgent); }
+  catch (x) { await sub.unsubscribe().catch(() => {}); throw x; }
+}
+async function pushOff() {
+  const sub = await currentSub();
+  if (!sub) return;
+  await store.deletePushSubscription(sub.endpoint); // first, while signed in
+  await sub.unsubscribe();
+}
+$('pushToggle').addEventListener('change', async e => {
+  const t = e.target, want = t.checked;
+  t.disabled = true;
+  try {
+    if (DJ.isDemo) demoPush = want;
+    else if (want) await pushOn(); else await pushOff();
+    toast(want ? 'Notifications on for this phone' : 'Notifications off for this phone');
+  } catch (x) {
+    // Browser errors (DOMException) are technical; ours are already plain words.
+    toast(x instanceof DOMException || !x || !x.message ? 'Could not change notifications on this phone. Please try again.' : x.message, true);
+  } finally { renderPush(); }
+});
+// Keeps this phone's saved subscription in step (it is safe to save it again).
+async function syncPush() {
+  if (DJ.isDemo || !VAPID || !pushCapable() || Notification.permission !== 'granted') return;
+  const sub = await currentSub();
+  if (sub) store.savePushSubscription(sub.toJSON(), navigator.userAgent).catch(() => {});
+}
+function renderDevice() { renderInstall(); renderPush(); }
+matchMedia('(display-mode: standalone)').addEventListener('change', renderInstall);
+$('bellBtn').addEventListener('click', async () => {
+  if (current !== 'requests') { history.pushState(null, '', '#requests'); await show('requests'); }
+  $('device').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+// Messages from sw.js: a notification was tapped, or a new one arrived.
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const m = e.data || {};
+  if ($('tabs').hidden) return;
+  if (m.type === 'dj-open') {
+    const tab = TABS.includes(m.tab) ? m.tab : 'requests';
+    if (location.hash.slice(1) === tab) show(tab); else location.hash = tab;
+    window.scrollTo(0, 0);
+  } else if (m.type === 'dj-refresh' && current && !$('sheet').open) show(current);
+});
+
 // ---------- navigation and sign-in ----------
 const RENDER = { requests: renderRequests, calendar: renderCalendar, hours: renderHours, photos: renderPhotos, reviews: renderReviews };
 function showOnly(id) {
@@ -491,8 +663,9 @@ async function show(tab) {
   try { await RENDER[tab](); } catch (e) { toast(e.message || 'Could not load. Check your connection.', true); }
 }
 function enterApp() {
-  $('tabs').hidden = false; $('signOut').hidden = false;
+  $('tabs').hidden = false; $('signOut').hidden = false; $('bellBtn').hidden = false;
   show(location.hash.slice(1));
+  renderDevice(); syncPush();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
   if (location.hash.slice(1) === b.dataset.tab) show(b.dataset.tab); else location.hash = b.dataset.tab;
@@ -500,7 +673,11 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 }));
 addEventListener('hashchange', () => { if (!$('tabs').hidden) show(location.hash.slice(1)); });
 // Fresh data when DJ comes back to the app.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('tabs').hidden && current && !$('sheet').open) show(current); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || $('tabs').hidden) return;
+  renderDevice(); // permission may have changed in the phone's settings
+  if (current && !$('sheet').open) show(current);
+});
 
 $('signinForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -535,7 +712,9 @@ $('setpwForm').addEventListener('submit', async e => {
   } catch (x) { msg.textContent = x.message; }
 });
 $('signOut').addEventListener('click', async () => {
-  await store.signOut(); $('tabs').hidden = true; $('signOut').hidden = true; showOnly('signin');
+  // A signed-out phone shouldn't keep getting booking notices.
+  if (DJ.isDemo) demoPush = false; else await pushOff().catch(e => console.warn('DJ Nails: notifications off', e));
+  await store.signOut(); $('tabs').hidden = true; $('signOut').hidden = true; $('bellBtn').hidden = true; showOnly('signin');
 });
 
 store = await DJ.init();
