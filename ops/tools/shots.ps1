@@ -1,10 +1,11 @@
 # Screenshots of the booking calendar and DJ's dashboard in demo mode (?demo=1), using headless Edge
 # driven over the DevTools protocol. No Node needed.
-#   powershell -ExecutionPolicy Bypass -File ops\tools\shots.ps1 [-Widths 500,1200] [-Only public|booking|phone|admin]
+#   powershell -ExecutionPolicy Bypass -File ops\tools\shots.ps1 [-Widths 500,1200] [-Only public|booking|phone|admin|brand] [-Prefix before]
 # The "phone" part (install + notifications) also needs Python, for a local http server.
 param(
   [int[]]$Widths = @(500, 1200),
   [string]$Only = '',
+  [string]$Prefix = 'brand',
   [string]$Out = (Join-Path $PSScriptRoot '..\reports\grant\shots')
 )
 $ErrorActionPreference = 'Stop'
@@ -205,6 +206,21 @@ document.getElementById('bkNotes').value='Almond, medium. Gel polish on now.';do
       Enter-Demo $iphone "delete window.PushManager;addEventListener('beforeinstallprompt',e=>{e.preventDefault();e.stopImmediatePropagation()},true);"
       Save-Element '#device' "22-phone-iphone-safari-$w.png"
       Invoke-Cdp 'Emulation.setUserAgentOverride' @{ userAgent = '' } | Out-Null
+    }
+    if ($Only -eq 'brand') {
+      # Brand check (logo and colours): home top, services, Visit, footer, admin sign-in and a tab.
+      # Run with -Prefix before / after.
+      Open-Page 'index.html' $w
+      Save-Viewport "$Prefix-01-home-top-$w.png"
+      Save-Element '#menu' "$Prefix-02-services-$w.png" 0
+      Save-Element '#visit' "$Prefix-03-visit-$w.png" 0
+      Save-Element 'body>footer' "$Prefix-04-footer-$w.png" 0
+      Open-Page 'admin.html?demo=1' $w
+      Wait-Js "!document.getElementById('signin').hidden"
+      Save-Viewport "$Prefix-05-admin-sign-in-$w.png"
+      Invoke-Js "document.getElementById('email').value='dj@example.com';document.getElementById('password').value='demo';document.querySelector('#signinForm button').click();true" | Out-Null
+      Wait-Js "document.querySelector('#reqList [data-approve]')"
+      Save-Viewport "$Prefix-06-admin-requests-$w.png"
     }
     if (-not $Only -or $Only -eq 'admin') {
       Open-Page 'admin.html?demo=1' $w
