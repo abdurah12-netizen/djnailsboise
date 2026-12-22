@@ -128,7 +128,7 @@ footer .script{font-size:34px}
  <h2 class="script gold">Services</h2>
  <p class="lead">Tell me what you have on now when you book, so I can plan the right time for your set.</p>
  <div class="menu" id="menuList"></div>
- <p class="note">Sample menu and prices for the layout; DJ will confirm her own list. Prices can change with length and design.</p>
+ <p class="note">Prices can change with length and design. Add-ons are added to your set price.</p>
 </div></section>
 
 <section class="gallery" id="gallery"><div class="wrap">
@@ -204,10 +204,12 @@ footer .script{font-size:34px}
 <script>
 {
 const menu=[
- {g:"Full sets",items:[["Acrylic full set","Short to medium","$55+"],["Long or XL full set","Length priced up","$70+"],["Gel-X full set","Soft gel extensions","$60+"],["French tip set","Classic or V French","$60+"]]},
- {g:"Fills & natural",items:[["Acrylic fill","2 to 3 weeks of growth","$40+"],["Structured gel manicure","Strength on natural nails","$45+"],["Gel polish manicure","No extensions","$35"],["Soak-off removal","Before a new set or on its own","$15"]]},
- {g:"Pedicures",items:[["Classic pedicure","Soak, shape, polish","$40"],["Gel pedicure","Long-lasting colour","$50"]]},
- {g:"Add-ons",items:[["Nail art","Per nail, by detail","$2+"],["Rhinestones & charms","Per nail","$2+"],["3D flowers","Per nail","$3+"],["Chrome or cat-eye","Full set","$10"]]}
+ {g:"Acrylic & nail enhancements",items:[["Acrylic full set","Short to medium length","$75"],["Long or XL full set","Extra length","$95"],["Acrylic fill","Refill on grown-out acrylic","$65"],["Acrylic overlay","Acrylic over natural nails","$45"]]},
+ {g:"Gel services",items:[["Gel-X full set","Soft gel extensions","$55"],["Soft gel full set","","$75"],["Soft gel fill","","$65"],["Hard gel full set","","$75"],["Gel polish manicure","No extensions","$50"]]},
+ {g:"Specialty sets",items:[["French tip full set","Classic or V French","$95"],["Pink & white full set","","$95"]]},
+ {g:"Pedicures",items:[["Dry pedicure","","$85"],["Gel polish pedicure","Long-lasting colour","$45"]]},
+ {g:"Other services",items:[["Polish change","","$35"],["Soak-off / removal","Before a new set or on its own","$20"]]},
+ {g:"Add-ons",items:[["Nail art","By detail","$5+"],["Rhinestones & charms","By amount","$5–$15"],["3D flowers","","$5"],["Chrome or cat eye","","$10"]]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById('menuList').innerHTML=menu.map(m=>`<div class="group"><h3>${esc(m.g)}</h3>${m.items.map(i=>`<div class="row"><div class="n">${esc(i[0])}<small>${esc(i[1])}</small></div><div class="p">${esc(i[2])}</div></div>`).join('')}</div>`).join('');
